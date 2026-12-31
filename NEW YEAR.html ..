@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy New Year 2027</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #0a1026;
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .phone {
+      width: 100%;
+      max-width: 400px;
+      height: 100vh;
+      max-height: 780px;
+      background: radial-gradient(circle at top, #1b2852 0%, #0d1533 65%, #070b1d 100%);
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+    .stars {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent),
+                        radial-gradient(1px 1px at 80px 120px, #ffd86b, transparent),
+                        radial-gradient(1.5px 1.5px at 200px 60px, #fff, transparent),
+                        radial-gradient(1px 1px at 310px 180px, #fff, transparent),
+                        radial-gradient(2px 2px at 140px 320px, #ffe699, transparent),
+                        radial-gradient(1px 1px at 290px 480px, #fff, transparent),
+                        radial-gradient(1.5px 1.5px at 60px 580px, #ffd86b, transparent);
+      opacity: 0.7;
+    }
+    .screen {
+      position: absolute; inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      z-index: 2;
+      animation: fadeIn 0.45s ease;
+    }
+    .screen.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    h1 { font-size: 26px; color: #ffe7a3; margin-bottom: 6px; font-weight: 600; font-style: italic; }
+    .sub { font-size: 13px; color: #b9c5e8; margin-bottom: 18px; }
+
+    .btn {
+      background: #ffd147;
+      color: #161b33;
+      border: none;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 14px;
+      box-shadow: 0 6px 18px rgba(255, 209, 71, 0.3);
+      transition: transform 0.15s;
+      position: relative;
+      z-index: 30;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-outline {
+      background: #fff;
+      color: #161b33;
+      margin-top: 10px;
+      padding: 10px 24px;
+      font-size: 14px;
+    }
+
+    .popup-card {
+      width: 100%;
+      background: #ffffff;
+      color: #2c1e35;
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 25;
+    }
+    .lock-badge {
+      width: 96px; height: 96px;
+      border: 2px dashed #f0a8c0;
+      background: #fff4f7;
+      border-radius: 18px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+    .lock-year {
+      background: #ffd147; color: #2b1d0e;
+      font-size: 11px; font-weight: 800;
+      padding: 2px 10px; border-radius: 999px; margin-top: 4px;
+    }
+    .popup-title { font-size: 22px; font-weight: 800; color: #c82568; margin-bottom: 6px; }
+    .pill-tag {
+      background: #fdebf2; color: #7a264b;
+      font-size: 12px; font-weight: 600;
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .timer-text { font-size: 12px; color: #776b82; margin-bottom: 14px; }
+    .pin-boxes { display: flex; gap: 10px; margin-bottom: 14px; }
+    .pin-box {
+      width: 46px; height: 46px;
+      border: 2px solid #d44a7d;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; color: #c82568;
+      background: #fff9fb;
+    }
+    .keypad {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; width: 100%; max-width: 240px;
+    }
+    .key-btn {
+      height: 50px; border-radius: 999px;
+      border: 1px solid #f2cbd9; background: #fff7fa;
+      color: #4a2338; font-size: 19px; font-weight: 700;
+      cursor: pointer; transition: transform 0.1s, background 0.15s;
+      touch-action: manipulation;
+    }
+    .key-btn:active { transform: scale(0.93); background: #ffd6e5; }
+    .pin-error { color: #d61f54; font-size: 12px; min-height: 18px; margin-top: 8px; font-weight: 600; }
+
+    .choice-row { display: flex; gap: 12px; width: 100%; margin-top: 14px; }
+    .btn-yes {
+      flex: 1; background: #27ae60; color: #fff; border: none;
+      padding: 13px; border-radius: 999px; font-size: 15px; font-weight: 800; cursor: pointer;
+      touch-action: manipulation;
+    }
+    .btn-no {
+      flex: 1; background: #e74c3c; color: #fff; border: none;
+      padding: 13px; border-radius: 999px; font-size: 15px; font-weight: 800; cursor: pointer;
+      touch-action: manipulation;
+    }
+    .btn-retry {
+      width: 100%; background: linear-gradient(90deg, #ff4d8d, #e0246a);
+      color: #fff; border: none; padding: 13px 20px; border-radius: 999px;
+      font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 12px;
+      touch-action: manipulation;
+    }
+    .sticker-box {
+      font-size: 56px; margin: 12px 0;
+      background: #fff6f9; padding: 14px 22px; border-radius: 16px;
+    }
+
+    /* 1. Envelope */
+    .envelope {
+      width: 220px; height: 145px;
+      background: linear-gradient(145deg, #f3d28f, #d9a756);
+      border-radius: 10px;
+      position: relative; cursor: pointer;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center;
+      margin: 20px 0; z-index: 25; pointer-events: auto; touch-action: manipulation;
+    }
+    .env-flap {
+      position: absolute; top: 0; left: 0; width: 0; height: 0;
+      border-left: 110px solid transparent; border-right: 110px solid transparent;
+      border-top: 80px solid #e6b86a; transform-origin: top;
+      transition: transform 0.7s ease; z-index: 3; pointer-events: none;
+    }
+    .envelope.open .env-flap { transform: rotateX(180deg); z-index: 1; }
+    .wax-seal {
+      width: 36px; height: 36px;
+      background: radial-gradient(circle at 30% 30%, #ff6b8b, #b81d44);
+      border-radius: 50%; position: absolute; top: 58px; z-index: 4;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.4); transition: opacity 0.3s; pointer-events: none;
+    }
+    .envelope.open .wax-seal { opacity: 0; }
+    .letter {
+      width: 190px; height: 120px; background: #fffaf0; color: #3a2b1d;
+      border-radius: 6px; position: absolute; bottom: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 16px; transition: transform 0.7s ease 0.2s;
+      z-index: 2; box-shadow: 0 4px 12px rgba(0,0,0,0.2); pointer-events: none;
+    }
+    .envelope.open .letter { transform: translateY(-75px); }
+
+    /* 2. Heart Canvas */
+    #heartCanvas { width: 280px; height: 260px; touch-action: none; cursor: crosshair; }
+
+    /* 3. Door */
+    .door-frame {
+      width: 180px; height: 240px; border: 6px solid #e8b959; border-bottom: 10px solid #e8b959;
+      border-radius: 90px 90px 4px 4px; position: relative; overflow: hidden;
+      background: radial-gradient(circle, #fff3b0, #ffb703);
+      box-shadow: 0 0 40px rgba(255, 211, 105, 0.35); cursor: pointer;
+    }
+    .door {
+      position: absolute; top: 0; width: 50%; height: 100%;
+      background: #5c2b12; border: 2px solid #3d1a08; transition: transform 0.9s ease;
+    }
+    .door.left { left: 0; transform-origin: left; }
+    .door.right { right: 0; transform-origin: right; }
+    .door::after {
+      content: ""; width: 8px; height: 8px; border-radius: 50%;
+      background: #ffd147; position: absolute; top: 55%;
+    }
+    .door.left::after { right: 8px; }
+    .door.right::after { left: 8px; }
+    .door-frame.open .door.left { transform: perspective(600px) rotateY(-105deg); }
+    .door-frame.open .door.right { transform: perspective(600px) rotateY(105deg); }
+
+    /* 4. Constellation Stars */
+    .star-area { width: 100%; height: 240px; position: relative; }
+    .mem-star {
+      position: absolute; width: 28px; height: 28px; background: #ffe680;
+      clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+      cursor: pointer; animation: pulse 1.6s infinite; box-shadow: 0 0 18px #ffd147;
+    }
+    .mem-star.done { opacity: 0.45; animation: none; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+    .card {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,100,0.4);
+      border-radius: 14px; padding: 16px 20px; width: 100%; margin-top: 10px;
+      min-height: 76px; display: flex; flex-direction: column; justify-content: center;
+    }
+    .card .title { color: #ffe7a3; font-size: 16px; font-weight: 600; word-break: break-word; }
+    .card .count { color: #b9c5e8; font-size: 12px; margin-top: 4px; }
+
+    /* 5. Fireflies */
+    .jar-area { width: 100%; height: 280px; position: relative; }
+    .jar {
+      width: 120px; height: 155px; border: 3px solid rgba(190,220,255,0.65);
+      border-radius: 26px 26px 18px 18px; position: absolute; bottom: 0; left: 50%;
+      transform: translateX(-50%); background: rgba(255,255,255,0.05);
+      box-shadow: inset 0 0 20px rgba(255,230,128,0.15);
+    }
+    .jar::before {
+      content: ""; width: 70px; height: 22px; background: #c89d66; border-radius: 5px;
+      position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+    }
+    .firefly {
+      position: absolute; width: 18px; height: 18px; border-radius: 50%;
+      background: radial-gradient(circle, #fff8b0 20%, #ffd147 70%, transparent);
+      box-shadow: 0 0 16px #ffd147; cursor: pointer; transition: all 0.6s ease;
+    }
+
+    /* 6. Lantern */
+    .lantern-wrap { height: 250px; display: flex; align-items: flex-end; justify-content: center; position: relative; width: 100%; }
+    .lantern {
+      width: 82px; height: 106px;
+      background: radial-gradient(circle at 50% 65%, #fff5a8, #ff9924 65%, #e65100);
+      border-radius: 42% 42% 38% 38% / 48% 48% 35% 35%;
+      box-shadow: 0 0 40px rgba(255, 160, 40, 0.7);
+      transition: transform 2.2s ease, opacity 2s ease; position: relative; cursor: pointer;
+    }
+    .lantern.fly { transform: translateY(-340px) scale(0.5); opacity: 0; }
+
+    /* 7. Countdown & Reveal */
+    .count-circle {
+      width: 140px; height: 140px; border: 5px solid #ffd147; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 64px; font-weight: 800; color: #ffe7a3; box-shadow: 0 0 30px rgba(255,209,71,0.3);
+    }
+    .big-year { font-size: 46px; font-weight: 800; color: #ffd147; margin: 4px 0; }
+    .big-name { font-size: 28px; font-weight: 700; color: #ff8fb1; text-shadow: 0 0 16px rgba(255,143,177,0.7); }
+
+    /* 8. Promises */
+    .promise-box {
+      width: 100%; border: 1px solid rgba(255,231,163,0.35); border-radius: 12px;
+      padding: 12px; margin-bottom: 12px; background: rgba(255,255,255,0.05);
+    }
+    .promise-box label { display: block; font-size: 11px; color: #ffe7a3; margin-bottom: 6px; }
+    .promise-box input {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: none; font-size: 14px; outline: none;
+    }
+
+    #confettiCanvas { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="stars"></div>
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Screen 0A: Passcode Lock -->
+    <div class="screen active" id="s0_lock">
+      <div class="popup-card">
+        <div class="lock-badge">
+          🔒
+          <div class="lock-year">2027</div>
+        </div>
+        <div class="popup-title">Enter a passcode</div>
+        <div class="pill-tag">New Year Surprise for My Love</div>
+        <div class="timer-text" id="liveCountdown">Countdown to 2027...</div>
+        <div class="pin-boxes" id="pinBoxes">
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+        </div>
+        <div class="keypad" id="keypad">
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn" data-key="C">C</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn" data-key="B">⌫</button>
+        </div>
+        <div class="pin-error" id="pinError">Hint: 2027</div>
+      </div>
+    </div>
+
+    <!-- Screen 0B: Yes / No Question -->
+    <div class="screen" id="s0_ask">
+      <div class="popup-card">
+        <div class="popup-title" style="font-size:19px;">
+          I made something special for u to start 2027, do u want to see? 🎆
+        </div>
+        <div class="sticker-box">🧸💞🧸</div>
+        <div class="choice-row">
+          <button type="button" class="btn-yes" id="btnYes">YES</button>
+          <button type="button" class="btn-no" id="btnNo">NO</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 0C: Why No Screen -->
+    <div class="screen" id="s0_no">
+      <div class="popup-card">
+        <div class="popup-title">Why did u click no?! 😤</div>
+        <div class="sticker-box">🐱🍳🐱</div>
+        <div class="timer-text" style="font-size:13px; color:#55485e;">
+          You have to see this surprise! Click try again 👀
+        </div>
+        <button type="button" class="btn-retry" id="btnRetry">TRY AGAIN</button>
+      </div>
+    </div>
+
+    <!-- Screen 1: Envelope -->
+    <div class="screen" id="s1">
+      <h1 id="toHeading">chungez ♥️, tumhare liye</h1>
+      <div class="sub">Lifafa kholne ke liye tap karo</div>
+      <div class="envelope" id="envelope">
+        <div class="env-flap"></div>
+        <div class="wax-seal"></div>
+        <div class="letter">Ek surprise hai...</div>
+      </div>
+      <button type="button" class="btn" id="envNext">Lifafa kholo aur aage barho</button>
+    </div>
+
+    <!-- Screen 2: Heart Tracing -->
+    <div class="screen" id="s2">
+      <h1>Dil banao</h1>
+      <div class="sub">Safed bindu se shuru karke dil trace karo</div>
+      <canvas id="heartCanvas" width="280" height="260"></canvas>
+      <div class="sub" id="heartStatus" style="margin-top:8px;">0% complete</div>
+    </div>
+
+    <!-- Screen 3: Doors -->
+    <div class="screen" id="s3">
+      <h1>Darwaza kholo</h1>
+      <div class="sub">Darwaze par tap karo</div>
+      <div class="door-frame" id="doorFrame">
+        <div class="door left"></div>
+        <div class="door right"></div>
+      </div>
+    </div>
+
+    <!-- Screen 4: Constellation Memories -->
+    <div class="screen" id="s4">
+      <h1>Har taare mein yaad</h1>
+      <div class="sub">Chamakte taare ko tap karo</div>
+      <div class="star-area" id="starArea"></div>
+      <div class="card">
+        <div class="title" id="memTitle">Pehle taare par tap karo...</div>
+        <div class="count" id="memCount">Yaad 0 / 5</div>
+      </div>
+      <button type="button" class="btn" id="memNext" style="display:none;">Aage barho</button>
+    </div>
+
+    <!-- Screen 5: Fireflies -->
+    <div class="screen" id="s5">
+      <h1>Jugnu pakdo</h1>
+      <div class="sub">Har jugnu mein ek baat hai</div>
+      <div class="card" style="min-height:64px; margin-bottom:10px;">
+        <div class="title" id="ffText">Jugnu pakadne ke liye tap karo...</div>
+      </div>
+      <div class="jar-area" id="jarArea">
+        <div class="jar"></div>
+      </div>
+      <button type="button" class="btn" id="ffNext" style="display:none;">Aage barho</button>
+    </div>
+
+    <!-- Screen 6: Lantern -->
+    <div class="screen" id="s6">
+      <h1>Ab foonk maaro</h1>
+      <div class="sub">Mic on karke foonk maaro, ya lantern ko daba ke rakho</div>
+      <div class="card" style="min-height:58px;">
+        <div class="count">Mera vaada</div>
+        <div class="title" id="myPromiseShow">Main hamesha aapke saath rahungi</div>
+      </div>
+      <div class="lantern-wrap">
+        <div class="lantern" id="lantern"></div>
+      </div>
+      <button type="button" class="btn" id="btnMic">Mic on karo</button>
+    </div>
+
+    <!-- Screen 7: Countdown -->
+    <div class="screen" id="s7">
+      <div class="count-circle" id="countNum">3</div>
+    </div>
+
+    <!-- Screen 8: Happy New Year -->
+    <div class="screen" id="s8">
+      <div class="sub">Aasmaan pe kahin bhi tap karo</div>
+      <h1>Happy New Year</h1>
+      <div class="big-year">2027</div>
+      <div class="big-name" id="revealName">chungez ♥️</div>
+      <button type="button" class="btn" id="btnPromises">Hamare vaade</button>
+    </div>
+
+    <!-- Screen 9: Promises -->
+    <div class="screen" id="s9">
+      <h1>Hamare vaade</h1>
+      <div class="sub">Ab tumhari baari</div>
+      <div class="promise-box">
+        <label id="fromLabel">piyri pathani 💅 ka vaada</label>
+        <div id="fromPromiseText" style="font-size:15px;">Main hamesha aapke saath rahungi</div>
+      </div>
+      <div class="promise-box">
+        <label id="toLabel">chungez ♥️ ka vaada</label>
+        <input type="text" id="replyInput" placeholder="Apna vaada likho..." />
+      </div>
+      <button type="button" class="btn" id="btnWhatsApp">WhatsApp pe jawab bhejo</button>
+      <button type="button" class="btn btn-outline" id="btnReplay">Dobara dekho</button>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const CONFIG = {
+      passcode: '2027',
+      toName: params.get('to') || 'chungez ♥️',
+      fromName: params.get('from') || 'piyri pathani 💅',
+      myPromise: 'Main hamesha aapke saath rahungi',
+      memories: [
+        'Jamal school',
+        'Jab first time bahir mily',
+        'Jab apny hath sa khana khilaty ho',
+        'Jab hath pakarty ho',
+        'Jab mujh se baat kar k soty ho'
+      ],
+      fireflyLines: [
+        'Aap meri pehli aur aakhri mohabbat ho',
+        'I love you',
+        'Mery chungez',
+        'Zyada pangy na liya karo mujh se',
+        'Ummmmmmmmmmmmmmaaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhh ♥️🫀✨❤️💞🫂'
+      ]
+    };
+
+    document.getElementById('toHeading').innerText = `${CONFIG.toName}, tumhare liye`;
+    document.getElementById('revealName').innerText = CONFIG.toName;
+    document.getElementById('myPromiseShow').innerText = CONFIG.myPromise;
+    document.getElementById('fromLabel').innerText = `${CONFIG.fromName} ka vaada`;
+    document.getElementById('fromPromiseText').innerText = CONFIG.myPromise;
+    document.getElementById('toLabel').innerText = `${CONFIG.toName} ka vaada`;
+
+    function goTo(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(id);
+      if (target) target.classList.add('active');
+      if (id === 's7') startCountdown();
+      if (id === 's8') burstConfetti();
+    }
+
+    // Live countdown to 2027
+    function updateCountdownLabel() {
+      const target = new Date('2027-01-01T00:00:00').getTime();
+      const diff = Math.max(0, target - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('liveCountdown').innerText = `⏳ ${d}d ${h}h ${m}m ${s}s to 2027`;
+    }
+    updateCountdownLabel();
+    setInterval(updateCountdownLabel, 1000);
+
+    // Passcode logic
+    let enteredPin = '';
+    function renderPinBoxes() {
+      const boxes = document.querySelectorAll('#pinBoxes .pin-box');
+      boxes.forEach((b, i) => b.innerText = i < enteredPin.length ? '•' : '');
+    }
+    function handleKey(k) {
+      if (k === 'C') { enteredPin = ''; renderPinBoxes(); return; }
+      if (k === 'B') { enteredPin = enteredPin.slice(0, -1); renderPinBoxes(); return; }
+      if (enteredPin.length >= 4) return;
+      enteredPin += k;
+      renderPinBoxes();
+      document.getElementById('pinError').innerText = '';
+      if (enteredPin.length === 4) {
+        if (enteredPin === CONFIG.passcode) {
+          setTimeout(() => { enteredPin = ''; renderPinBoxes(); goTo('s0_ask'); }, 200);
+        } else {
+          document.getElementById('pinError').innerText = 'Wrong passcode! Try 2027';
+          setTimeout(() => { enteredPin = ''; renderPinBoxes(); }, 450);
+        }
+      }
+    }
+    document.querySelectorAll('#keypad .key-btn').forEach(btn => {
+      btn.addEventListener('click', () => handleKey(btn.dataset.key));
+    });
+
+    // Yes / No
+    document.getElementById('btnYes').addEventListener('click', () => goTo('s1'));
+    document.getElementById('btnNo').addEventListener('click', () => goTo('s0_no'));
+    document.getElementById('btnRetry').addEventListener('click', () => goTo('s0_ask'));
+
+    // 1. Envelope
+    function openEnvelope() {
+      const env = document.getElementById('envelope');
+      env.classList.add('open');
+    }
+    document.getElementById('envelope').addEventListener('click', openEnvelope);
+    document.getElementById('envNext').addEventListener('click', () => {
+      openEnvelope();
+      setTimeout(() => goTo('s2'), 350);
+    });
+
+    // 2. Heart Tracing
+    const hc = document.getElementById('heartCanvas');
+    const hctx = hc.getContext('2d');
+    const heartPts = [];
+    for (let t = 0; t < Math.PI * 2; t += 0.2) {
+      const x = 140 + 85 * Math.pow(Math.sin(t), 3);
+      const y = 125 - (68 * Math.cos(t) - 26 * Math.cos(2*t) - 10 * Math.cos(3*t) - 4 * Math.cos(4*t));
+      heartPts.push({ x, y, hit: false });
+    }
+    let tracing = false;
+    function drawHeartGuide() {
+      hctx.clearRect(0, 0, hc.width, hc.height);
+      hctx.setLineDash([5, 6]);
+      hctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      hctx.lineWidth = 2;
+      hctx.beginPath();
+      heartPts.forEach((p, i) => i ? hctx.lineTo(p.x, p.y) : hctx.moveTo(p.x, p.y));
+      hctx.closePath();
+      hctx.stroke();
+
+      hctx.setLineDash([]);
+      hctx.strokeStyle = '#ff6b9d';
+      hctx.lineWidth = 5;
+      hctx.lineCap = 'round';
+      hctx.beginPath();
+      let started = false;
+      heartPts.forEach(p => {
+        if (p.hit) {
+          if (!started) { hctx.moveTo(p.x, p.y); started = true; }
+          else hctx.lineTo(p.x, p.y);
+        }
+      });
+      hctx.stroke();
+
+      hctx.fillStyle = '#fff';
+      hctx.beginPath();
+      hctx.arc(heartPts[0].x, heartPts[0].y, 6, 0, Math.PI * 2);
+      hctx.fill();
+    }
+    drawHeartGuide();
+
+    function handleTrace(e) {
+      if (!tracing) return;
+      const rect = hc.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      let hits = 0;
+      heartPts.forEach(p => {
+        if (Math.hypot(p.x - x, p.y - y) < 28) p.hit = true;
+        if (p.hit) hits++;
+      });
+      drawHeartGuide();
+      const pct = Math.round((hits / heartPts.length) * 100);
+      document.getElementById('heartStatus').innerText = `${pct}% complete`;
+      if (pct >= 85) {
+        tracing = false;
+        setTimeout(() => goTo('s3'), 500);
+      }
+    }
+    hc.addEventListener('pointerdown', (e) => { tracing = true; handleTrace(e); });
+    hc.addEventListener('pointermove', handleTrace);
+    window.addEventListener('pointerup', () => tracing = false);
+
+    // 3. Door
+    document.getElementById('doorFrame').addEventListener('click', () => {
+      document.getElementById('doorFrame').classList.add('open');
+      setTimeout(() => goTo('s4'), 1100);
+    });
+
+    // 4. Stars
+    const starPositions = [
+      { top: 20, left: 60 }, { top: 45, left: 210 },
+      { top: 105, left: 130 }, { top: 145, left: 245 }, { top: 185, left: 85 }
+    ];
+    let memDone = 0;
+    const starArea = document.getElementById('starArea');
+    starPositions.forEach((pos, idx) => {
+      const s = document.createElement('div');
+      s.className = 'mem-star';
+      s.style.top = pos.top + 'px';
+      s.style.left = pos.left + 'px';
+      s.addEventListener('click', () => {
+        if (s.classList.contains('done')) return;
+        s.classList.add('done');
+        memDone++;
+        document.getElementById('memTitle').innerText = CONFIG.memories[idx];
+        document.getElementById('memCount').innerText = `Yaad ${memDone} / 5`;
+        if (memDone === 5) document.getElementById('memNext').style.display = 'inline-block';
+      });
+      starArea.appendChild(s);
+    });
+    document.getElementById('memNext').addEventListener('click', () => goTo('s5'));
+
+    // 5. Fireflies
+    const jarArea = document.getElementById('jarArea');
+    let ffCount = 0;
+    const ffPos = [
+      { top: 20, left: 40 }, { top: 55, left: 220 },
+      { top: 90, left: 75 }, { top: 30, left: 165 }, { top: 110, left: 255 }
+    ];
+    ffPos.forEach((pos, idx) => {
+      const f = document.createElement('div');
+      f.className = 'firefly';
+      f.style.top = pos.top + 'px';
+      f.style.left = pos.left + 'px';
+      f.addEventListener('click', () => {
+        if (f.dataset.caught) return;
+        f.dataset.caught = '1';
+        f.style.top = (210 + (idx % 3) * 14) + 'px';
+        f.style.left = (135 + (idx * 12) % 45) + 'px';
+        document.getElementById('ffText').innerText = CONFIG.fireflyLines[idx];
+        ffCount++;
+        if (ffCount === 5) document.getElementById('ffNext').style.display = 'inline-block';
+      });
+      jarArea.appendChild(f);
+    });
+    document.getElementById('ffNext').addEventListener('click', () => goTo('s6'));
+
+    // 6. Lantern
+    let holdTimer;
+    function launchLantern() {
+      const l = document.getElementById('lantern');
+      if (l.classList.contains('fly')) return;
+      l.classList.add('fly');
+      setTimeout(() => goTo('s7'), 1700);
+    }
+    const lanternEl = document.getElementById('lantern');
+    lanternEl.addEventListener('pointerdown', () => { holdTimer = setTimeout(launchLantern, 500); });
+    lanternEl.addEventListener('pointerup', () => { clearTimeout(holdTimer); launchLantern(); });
+
+    document.getElementById('btnMic').addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const check = () => {
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          if (avg > 38) {
+            stream.getTracks().forEach(t => t.stop());
+            launchLantern();
+          } else {
+            requestAnimationFrame(check);
+          }
+        };
+        check();
+      } catch (err) {
+        alert('Mic allow nahi hua, is liye lantern par tap/hold karke udaayein.');
+      }
+    });
+
+    // 7. Countdown
+    function startCountdown() {
+      let n = 3;
+      const el = document.getElementById('countNum');
+      el.innerText = n;
+      const timer = setInterval(() => {
+        n--;
+        if (n > 0) el.innerText = n;
+        else {
+          clearInterval(timer);
+          goTo('s8');
+        }
+      }, 900);
+    }
+
+    // 8. Confetti
+    const cc = document.getElementById('confettiCanvas');
+    const cctx = cc.getContext('2d');
+    let particles = [];
+    function burstConfetti() {
+      cc.width = cc.parentElement.clientWidth;
+      cc.height = cc.parentElement.clientHeight;
+      for (let i = 0; i < 65; i++) {
+        particles.push({
+          x: Math.random() * cc.width,
+          y: Math.random() * cc.height * 0.5,
+          vx: (Math.random() - 0.5) * 6,
+          vy: Math.random() * 4 + 2,
+          color: ['#ffd147', '#ff6b9d', '#7ee8fa', '#fff'][i % 4],
+          size: Math.random() * 5 + 3
+        });
+      }
+      if (particles.length <= 70) animateConfetti();
+    }
+    function animateConfetti() {
+      cctx.clearRect(0, 0, cc.width, cc.height);
+      particles.forEach((p, i) => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.08;
+        cctx.fillStyle = p.color;
+        cctx.fillRect(p.x, p.y, p.size, p.size);
+        if (p.y > cc.height) particles.splice(i, 1);
+      });
+      if (particles.length) requestAnimationFrame(animateConfetti);
+    }
+    document.getElementById('s8').addEventListener('click', burstConfetti);
+    document.getElementById('btnPromises').addEventListener('click', (e) => {
+      e.stopPropagation();
+      goTo('s9');
+    });
+
+    // 9. WhatsApp Reply
+    document.getElementById('btnWhatsApp').addEventListener('click', () => {
+      const reply = document.getElementById('replyInput').value.trim() || 'Hamesha aapke saath!';
+      const msg = `Happy New Year 2027 ${CONFIG.fromName}! ❤️\nMera vaada: ${reply}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+    document.getElementById('btnReplay').addEventListener('click', () => goTo('s0_lock'));
+  </script>
+</body>
+</html>
